@@ -1,0 +1,26 @@
+#ifndef _TEXT_H_
+#define _TEXT_H_
+
+
+/**> HEADER FILES <**/
+#include "Quaternions.h"
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include "Files.h"
+
+class Text{
+	public:
+		GLuint FontTexture;
+		GLuint base;
+		
+		void LoadFontTexture(const char *fileName);
+		void BuildFont();
+		void glPrint(GLint x, GLint y, char *string, int set, float size, float width, float height);
+		
+		~Text(){
+			glDeleteTextures( 1, &FontTexture );
+		}
+};
+
+#endif
+
