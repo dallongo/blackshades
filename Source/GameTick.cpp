@@ -946,7 +946,10 @@ void 	Game::Tick(){
 
 								leastdistance=2000000;
 					 			for(int l=beginx;l<=endx;l++){
-									for(int m=beginx;m<=endx;m++){
+									for(int m=beginz;m<=endz;m++){
+								 		move.x=l*block_spacing;
+								 		move.z=m*block_spacing;
+								 		move.y=-3;
 								 		for(int j=0;j<path.vertexNum;j++){
 								 			person[i].pathtarget.x=path.vertex[j].x;
 											person[i].pathtarget.y=path.vertex[j].y;
@@ -954,7 +957,7 @@ void 	Game::Tick(){
 											person[i].pathtarget*=person[i].pathsize;
 											person[i].pathtarget.x+=l*block_spacing;
 											person[i].pathtarget.z+=m*block_spacing;
-											if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)>findDistancefast(person[i].playercoords,person[person[i].killtarget].playercoords)&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky])==-1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[l][m])==-1){
+											if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)>findDistancefast(person[i].playercoords,person[person[i].killtarget].playercoords)&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky]*90)==-1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[l][m]*90)==-1){
 												person[i].lastdistancevictim=findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords);
 												leastdistance=findDistancefast(person[i].playercoords,person[i].pathtarget);
 												closesttarget=j;
@@ -1012,6 +1015,9 @@ void 	Game::Tick(){
 					 		person[i].lastdistancevictim=2000000;
 					 		closesttarget=-1;
 					 		//Check best path
+					 		move.x=person[i].whichblockx*block_spacing;
+					 		move.z=person[i].whichblocky*block_spacing;
+					 		move.y=-3;
 					 		for(int j=0;j<path.vertexNum;j++){
 					 			person[i].pathtarget.x=path.vertex[j].x;
 								person[i].pathtarget.z=path.vertex[j].z;		
@@ -1019,7 +1025,7 @@ void 	Game::Tick(){
 								person[i].pathtarget*=person[i].pathsize;
 								person[i].pathtarget.x+=person[i].whichblockx*block_spacing;
 								person[i].pathtarget.z+=person[i].whichblocky*block_spacing;
-								if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<person[i].lastdistancevictim&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky])==-1){
+								if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<person[i].lastdistancevictim&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky]*90)==-1){
 									leastdistance=findDistancefast(person[i].playercoords,person[i].pathtarget);
 									person[i].lastdistancevictim=findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords);
 									closesttarget=j;
@@ -1034,7 +1040,7 @@ void 	Game::Tick(){
 								person[i].pathtarget*=person[i].pathsize;
 								person[i].pathtarget.x+=person[i].whichblockx*block_spacing;
 								person[i].pathtarget.z+=person[i].whichblocky*block_spacing;
-								if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<person[i].lastdistancevictim&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky])==-1){
+								if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<person[i].lastdistancevictim&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky]*90)==-1){
 									leastdistance=findDistancefast(person[i].playercoords,person[i].pathtarget);
 									person[i].lastdistancevictim=findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords);
 									closesttarget=j;
@@ -1055,7 +1061,10 @@ void 	Game::Tick(){
 
 								leastdistance=2000000;
 					 			for(int l=beginx;l<=endx;l++){
-									for(int m=beginx;m<=endx;m++){
+									for(int m=beginz;m<=endz;m++){
+								 		move.x=l*block_spacing;
+								 		move.z=m*block_spacing;
+								 		move.y=-3;
 								 		if(l!=person[i].whichblockx||m!=person[i].whichblocky){
 								 		for(int j=0;j<path.vertexNum;j++){
 								 			person[i].pathtarget.x=path.vertex[j].x;
@@ -1064,7 +1073,7 @@ void 	Game::Tick(){
 											person[i].pathtarget*=person[i].pathsize;
 											person[i].pathtarget.x+=l*block_spacing;
 											person[i].pathtarget.z+=m*block_spacing;
-											if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<findDistancefast(person[i].playercoords,person[person[i].killtarget].playercoords)&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[l][m])==-1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky])==-1){
+											if(findDistancefast(person[i].playercoords,person[i].pathtarget)<leastdistance&&findDistancefast(person[i].pathtarget,person[person[i].killtarget].playercoords)<findDistancefast(person[i].playercoords,person[person[i].killtarget].playercoords)&&j!=1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[l][m]*90)==-1&&blocksimple.LineCheck2(person[i].playercoords,person[i].pathtarget,&blah,move,cityrotation[person[i].whichblockx][person[i].whichblocky]*90)==-1){
 												leastdistance=findDistancefast(person[i].playercoords,person[i].pathtarget);
 												closesttarget=j;
 												finaltarget=person[i].pathtarget;
@@ -1099,12 +1108,12 @@ void 	Game::Tick(){
 								if(endz>num_blocks-1)endz=num_blocks-1;
 
 						 		for(int l=beginx;l<=endx;l++){
-									for(int m=beginx;m<=endx;m++){
+									for(int m=beginz;m<=endz;m++){
 								 		move.x=l*block_spacing;
 										move.z=m*block_spacing;
 										move.y=-3;
 										if(person[i].killtargetvisible){
-									 		if(blocksimple.LineCheck2(person[i].playercoords,person[person[i].killtarget].playercoords,&blah,move,cityrotation[l][m])!=-1)
+									 		if(blocksimple.LineCheck2(person[i].playercoords,person[person[i].killtarget].playercoords,&blah,move,cityrotation[l][m]*90)!=-1)
 				 							{
 				 								person[i].killtargetvisible=0;
 				 							}

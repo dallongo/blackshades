@@ -25,7 +25,7 @@
 #include "Decals.h"
 
 #define num_blocks 100
-#define block_spacing 360
+#define block_spacing 354
 #define max_people 90
 #define max_people_block 20
 
