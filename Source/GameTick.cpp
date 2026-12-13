@@ -1,32 +1,9 @@
 #include "Game.h"	
 
-extern double multiplier;
-extern int thirdperson;
-extern int visions;
-extern Sprites sprites;
+#include "Globals.h"
 
-extern unsigned int gSourceID[100];
-extern unsigned int gSampleSet[100];
-extern Camera camera;
-extern float camerashake;
-extern Fog fog;
-extern int environment;
-extern float precipitationhorz;
-extern float precipitationvert;
-extern float snowdelay;
-extern float precipitationdensity;
-extern float soundscalefactor;
-extern int slomo;
 
-extern int forwardskey;
-extern int backwardskey;
-extern int leftkey;
-extern int rightkey;
-extern int aimkey;
-extern int psychicaimkey;
-extern int psychickey;
 
-extern Decals decals;
 /********************> Tick() <*****/
 #define maxfallvel 40
 //How far behind the player the chase camera would like to sit, before collision.
@@ -114,9 +91,9 @@ float Game::ChaseCameraDistance(XYZ anchor, XYZ back, float wanted){
 void 	Game::Tick(){
 	if(mainmenu){
 
-		const Uint8	*keys = SDL_GetKeyState(NULL);
+		const Uint8	*keys = SDL_GetKeyboardState(NULL);
 
-		if(keys[SDLK_SPACE]){
+		if(keys[SDL_SCANCODE_SPACE]){
 			mainmenu=0;
 		}
 
@@ -278,7 +255,7 @@ void 	Game::Tick(){
 			alSourcePlay(gSourceID[soulinsound]);
 		}
 
-		const Uint8	*keys = SDL_GetKeyState(NULL);
+		const Uint8	*keys = SDL_GetKeyboardState(NULL);
 
 		//Sprites
 		sprites.DoStuff();
@@ -341,7 +318,7 @@ void 	Game::Tick(){
 			oldvisionkey=0;
 		}
 
-		if(keys[SDLK_TAB]&&!tabkeydown){
+		if(keys[SDL_SCANCODE_TAB]&&!tabkeydown){
 			thirdperson++;
 			//Mode 2 stops updating camera.position and rotation entirely, so it is
 			//a level/AI inspection tool rather than a view anyone would want to be
@@ -350,7 +327,7 @@ void 	Game::Tick(){
 			tabkeydown=1;
 		}
 
-		if(!keys[SDLK_TAB])
+		if(!keys[SDL_SCANCODE_TAB])
 			tabkeydown=0;
 
 		if(keys[aimkey]&&!aimtoggle){
@@ -361,12 +338,12 @@ void 	Game::Tick(){
 		if(!keys[aimkey])
 			aimtoggle=0;
 
-		if(keys[SDLK_r]&&!reloadtoggle){
+		if(keys[SDL_SCANCODE_R]&&!reloadtoggle){
 			if(person[0].reloads[person[0].whichgun]>0&&person[0].reloading<=0)person[0].ammo=-1;
 			reloadtoggle=1;
 		}
 
-		if(!keys[SDLK_r])
+		if(!keys[SDL_SCANCODE_R])
 			reloadtoggle=0;
 
 		if(keys[psychicaimkey]&&!slomokeydown&&slomo==0){
@@ -545,7 +522,7 @@ void 	Game::Tick(){
 			}
 		}
 
-		if(keys[SDLK_SPACE]){
+		if(keys[SDL_SCANCODE_SPACE]){
 			if(visions==0&&person[0].targetanimation==joganim&&person[0].currentanimation==joganim&&person[0].backwardsanim==0&&person[0].playerrotation==person[0].playerlowrotation){
 				person[0].targetanimation=diveanim;
 				person[0].targetframe=0;
@@ -1720,11 +1697,11 @@ void 	Game::Tick(){
 					}
 					end=start+aim*1000;
 					if(debug){
-					if(keys[SDLK_g]&&j==0){
+					if(keys[SDL_SCANCODE_G]&&j==0){
 						sprites.MakeSprite(grenadesprite, 1, 1, 1, 1, start, aim*200, 1.01);
 					}
 					}
-					if(!keys[SDLK_g]||j!=0||!debug){
+					if(!keys[SDL_SCANCODE_G]||j!=0||!debug){
 					int bulletstrength=1;
 					int firstpass=-1;
 					bool penetrate;

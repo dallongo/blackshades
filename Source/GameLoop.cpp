@@ -2,15 +2,7 @@
 
 #include <signal.h>
 
-extern double multiplier;
-extern int visions;
-extern unsigned int gSourceID[100];
-extern unsigned int gSampleSet[100];
-extern Camera camera;
-extern float rad2deg;
-extern Fog fog;
-extern int environment;
-extern int slomo;
+#include "Globals.h"
 /********************> HandleKeyDown() <*****/
 void	Game::HandleKeyDown( char theChar )
 {
@@ -135,43 +127,64 @@ static void SaveHighscore( Game *g )
 
 static void DoSDLKey(Game *g, SDL_Event *event)
 {
-	/* Press/release state now comes straight from SDL_GetKeyState(), so the only
-	   thing left to do here is hand printable characters to the debug hooks. */
-	if (event->key.keysym.unicode && 
-		!(event->key.keysym.unicode & 0xFF80)) {
+	/* SDL1 precomputed a unicode value into every key event; SDL2 removed it.
+	   The only consumer is HandleKeyDown's ASCII debug hotkeys, so derive the
+	   character from the keycode plus shift state. Only presses dispatch:
+	   SDL1 key-up events carried unicode == 0, which silently filtered them. */
+	if (event->type != SDL_KEYDOWN) {
+		return;
+	}
+
+	Uint32 uni = 0;
+	SDL_Keycode sym = event->key.keysym.sym;
+	if (sym >= SDLK_a && sym <= SDLK_z) {
+		char c = (char)('a' + (sym - SDLK_a));
+		uni = (event->key.keysym.mod & KMOD_SHIFT)
+			? (unsigned char)toupper(c) : (unsigned char)c;
+	}
+
+	if (uni && !(uni & 0xFF80)) {
 
 		/* hey, at least it was aleady public */
-		g->HandleKeyDown(event->key.keysym.unicode);
+		g->HandleKeyDown((char)uni);
 	}
 }
 
 static void ProcessSDLEvents(Game *g)
 {
+	/* SDL2 has no WM-level fullscreen/grab toggles; track the state ourselves. */
+	static int isfullscreen = 0;
+	static int mouserelative = 0;
+
 	SDL_Event event;
 	
 	if (SDL_PollEvent(&event)) {
 		do {
 			switch(event.type) {
+				case SDL_WINDOWEVENT:
+					/* Fires on window resize AND on fullscreen enter/exit --
+					   the drawable size is what the view rect must follow. */
+					if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+						int dw, dh;
+						SDL_GL_GetDrawableSize(g->glWindow.get(), &dw, &dh);
+						UpdateViewRect(dw, dh, g->screenwidth, g->screenheight);
+					}
+					break;
 				case SDL_KEYDOWN:
 				if (event.key.keysym.sym == SDLK_RETURN &&
 					event.key.keysym.mod & KMOD_ALT)
 				{
-					SDL_WM_ToggleFullScreen (SDL_GetVideoSurface ());
+					isfullscreen = !isfullscreen;
+					SDL_SetWindowFullscreen(g->glWindow.get(),
+						isfullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 					break;
 				}
 				if (event.key.keysym.sym == SDLK_g &&
 					event.key.keysym.mod & KMOD_CTRL)
 				{
-					if (SDL_WM_GrabInput (SDL_GRAB_QUERY) == SDL_GRAB_OFF)
-					{
-						SDL_WM_GrabInput (SDL_GRAB_ON);
-						SDL_ShowCursor (SDL_DISABLE);
-					}
-					else
-					{
-						SDL_WM_GrabInput (SDL_GRAB_OFF);
-						SDL_ShowCursor (SDL_ENABLE);
-					}
+					mouserelative = !mouserelative;
+					SDL_SetRelativeMouseMode(mouserelative ? SDL_TRUE : SDL_FALSE);
+					SDL_ShowCursor(mouserelative ? SDL_DISABLE : SDL_ENABLE);
 					break;
 				}
 				/* Not Alt+Enter or Ctrl+G: hand the key event to DoSDLKey,
@@ -221,7 +234,7 @@ void	Game::EventLoop( void )
 		multiplier=oldmult;
 
 		if ( DrawGLScene())
-                        SDL_GL_SwapBuffers();
+                        SDL_GL_SwapWindow(glWindow.get());
 		else
 			gQuit = true;
 		oldmult=multiplier;	
@@ -244,8 +257,8 @@ void	Game::EventLoop( void )
 		if(visions==1&&mainmenu==0)multiplier/=3;
 		if(slomo)multiplier*=.2;
 		if(paused)multiplier=0;
-		keys = SDL_GetKeyState(NULL);
-		if ( keys[SDLK_ESCAPE] ){
+		keys = SDL_GetKeyboardState(NULL);
+		if ( keys[SDL_SCANCODE_ESCAPE] ){
 			alSourcePause(gSourceID[rainsound]);
 
 			mainmenu=1;

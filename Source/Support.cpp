@@ -5,7 +5,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "SDL/SDL.h"
+#include <SDL2/SDL.h>
 
 #include "Support.h"
 #include "Files.h"
@@ -19,6 +19,34 @@ int Random()
 #endif
 }
 
+/* See Support.h for what the view rect is and why it exists. */
+int gWindowW = 640, gWindowH = 480;
+int gViewX = 0, gViewY = 0;
+int gViewW = 640, gViewH = 480;
+int gLogicalW = 640, gLogicalH = 480;
+
+void UpdateViewRect(int winW, int winH, int logW, int logH)
+{
+	if (winW < 1) winW = 1;
+	if (winH < 1) winH = 1;
+	gWindowW = winW;
+	gWindowH = winH;
+	gLogicalW = logW > 0 ? logW : 1;
+	gLogicalH = logH > 0 ? logH : 1;
+
+	/* Largest integer-scaled fit of the logical aspect ratio, centered. */
+	double scale = (double)winW / gLogicalW;
+	double alt   = (double)winH / gLogicalH;
+	if (alt < scale) scale = alt;
+
+	gViewW = (int)(gLogicalW * scale);
+	gViewH = (int)(gLogicalH * scale);
+	if (gViewW < 1) gViewW = 1;
+	if (gViewH < 1) gViewH = 1;
+	gViewX = (winW - gViewW) / 2;
+	gViewY = (winH - gViewH) / 2;
+}
+
 void GetMouse(Point *p)
 {
 	int x;
@@ -26,8 +54,9 @@ void GetMouse(Point *p)
 	
 	SDL_GetMouseState(&x, &y);
 	
-	p->x = x;
-	p->y = y;
+	/* Map window pixels into the logical space all game logic uses. */
+	p->x = (int)((x - gViewX) * (double)gLogicalW / gViewW);
+	p->y = (int)((y - gViewY) * (double)gLogicalH / gViewH);
 }
 
 void GetMouseRel(Point *p)
@@ -37,8 +66,9 @@ void GetMouseRel(Point *p)
 	
 	SDL_GetRelativeMouseState(&x, &y);
 	
-	p->x = x;
-	p->y = y;
+	/* Scale deltas too, so look speed does not depend on window size. */
+	p->x = (int)(x * (double)gLogicalW / gViewW);
+	p->y = (int)(y * (double)gLogicalH / gViewH);
 }
 int Button(void)
 {

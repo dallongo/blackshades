@@ -2,7 +2,7 @@
 
 A fork of `Black Shades` that is updated to build on Linux. Original game was created by [Wolfire Games](http://www.wolfire.com).
 
-This codebase is a cleaned-up version of the game: all known TODOs have been addressed, dead code has been pruned, and legacy Mac OS 9 idioms have been removed.
+This codebase is a modernized and enhanced version of the game.
 
 Coding on this repo is assisted by [Qwen3.8-Flash-Next](https://huggingface.co/StillDeadcode/qwen3.8-next-flash-uncensored-iqr-v4) and [Qwen4-35B-A3B](https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4) served locally with [Radiance](https://codeberg.org/stilldeadcode/radiance).
 
@@ -72,27 +72,39 @@ Only tested on Linux.
 ### Requirements
 
 <ul>
-  <li>SDL</li>
-  <li>SDL_image</li>
-  <li>freealut</li>
+  <li>CMake (3.17+)</li>
+  <li>SDL2</li>
+  <li>SDL2_image</li>
   <li>OpenAL</li>
-  <li>libogg</li>
-  <li>libvorbis</li>
+  <li>libvorbisfile</li>
+  <li>OpenGL / GLU</li>
 </ul>
 
 ### Linux
 
-Build with gcc and make:
+Build with CMake (out-of-source — everything is in `build/`):
 
 ```
-make 
+cmake -S . -B build
+cmake --build build
 ```
 
-Run game:
+Stage a self-contained copy in the build tree and run from there:
 
 ```
-./objs/blackshades
+cmake --build build --target run
 ```
+
+That populates `build/dist/blackshades/` (binary + `Data/` + `config.txt`) and runs the game with that directory as the working directory. High scores, settings and custom levels are written there; the source tree stays clean.
+
+To build the same layout without running it, or pack it into a tarball:
+
+```
+cmake --build build --target dist      # stage build/dist/blackshades/
+cmake --build build --target tarball   # pack build/blackshades.tar.gz
+```
+
+Don't run `./build/blackshades` from the project root, it will dirty the tracked files.
 
 ## Acknowledgments
 Forked from [dslm4515's fork](https://github.com/dslm4515/BlackShades) of [fjolnir's port](https://github.com/fjolnir/Blackshades).

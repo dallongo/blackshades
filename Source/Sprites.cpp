@@ -1,22 +1,8 @@
 #include "Sprites.h"
 #include "Textures.h"
 
-extern double multiplier;
-extern bool slomo;
-extern Fog fog;
-extern bool blood;
-extern float fogcolorr;
-extern float fogcolorg;
-extern float fogcolorb;
+#include "Globals.h"
 //Functions
-extern float sinefluct;
-extern int environment;
-extern Model gunmodels[10];
-extern Camera camera;
-extern float precipitationhorz;
-extern float precipitationvert;
-extern float precipitationdensity;
-extern float snowdelay;
 
 int Sprites::MakeSprite(int atype, float abrightness, float acolor1, float acolor2, float acolor3, XYZ alocation, XYZ avelocity, float asize){
 	type[howmanysprites]=atype;

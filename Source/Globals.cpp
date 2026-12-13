@@ -3,6 +3,9 @@
 #include "Models.h"
 #include "Person.h"
 #include "Game.h"
+// Declares every global defined below; including it here makes any drift
+// between a definition and its declaration a compile error, not an ODR bug.
+#include "Globals.h"
 
 float sinefluct;
 float sinefluctprog;
@@ -53,21 +56,6 @@ bool blood;
 float fogcolorr;
 float fogcolorg;
 float fogcolorb;
-
-float d;
-float denom,mu;
-
-float u0, u1, u2;
-float v0, v1, v2;
-float a, b;
-float gMax;
-int i, j;
-bool bInter;
-float pointv[3];
-float p1v[3];
-float p2v[3];
-float p3v[3];
-float normalv[3];
 
 XYZ vel;
 XYZ midp;

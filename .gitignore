@@ -1,1 +1,11 @@
+# Out-of-source build trees (CMakeLists.txt rejects in-source configures)
+build/
+out/
+cmake-build-*/
+
+# Safety net: stray CMake artifacts if a configure ever bypasses the guard
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
 objs/

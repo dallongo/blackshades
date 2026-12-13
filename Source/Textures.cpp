@@ -5,7 +5,7 @@ for non-ncommercial use only
 */
 #include "Textures.h"
 #include <GL/glu.h>
-#include <SDL/SDL_image.h>
+#include <SDL2/SDL_image.h>
 #include <stdio.h>
 
 GLuint loadTexture(const char* filename_, GLenum minFilter, GLenum magFilter, bool mipmaps){

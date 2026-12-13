@@ -1,3 +1,4 @@
+#include "Globals.h"
 #include "Models.h"
 
 #include "Serialize.h"
@@ -170,7 +171,6 @@ void Model::CalculateNormals()
 	UpdateVertexArray();
 }
 
-extern int nocolors;
 void Model::draw()
 {
 	if(!nocolors){

@@ -101,22 +101,20 @@ float fast_sqrt(float arg)
 }
 
 
-extern float u0, u1, u2;
-extern float v0, v1, v2;
-extern float a, b;
-extern float gMax;
-extern int i, j;
-extern bool bInter;
-extern float pointv[3];
-extern float p1v[3];
-extern float p2v[3];
-extern float p3v[3];
-extern float normalv[3];
 
 
 
 bool PointInTriangle(XYZ *p, XYZ normal, XYZ *p1, XYZ *p2, XYZ *p3)
 {
+	/* Scratch for the barycentric test below. These were file-scope globals
+	   (defined in Globals.cpp); nothing outside this function ever read or
+	   wrote them, so they are plain locals now. */
+	float pointv[3], p1v[3], p2v[3], p3v[3], normalv[3];
+	float u0, v0, u1, v1, u2, v2;
+	float a, b, gMax;
+	int i, j;
+	bool bInter;
+
 	bInter=0;
 		
 	pointv[0]=p->x;
@@ -181,12 +179,12 @@ bool PointInTriangle(XYZ *p, XYZ normal, XYZ *p1, XYZ *p2, XYZ *p3)
 }
 
 
-extern float d;
-extern float denom,mu;
 
 
 float LineFacetd(XYZ p1,XYZ p2,XYZ pa,XYZ pb,XYZ pc, XYZ n, XYZ *p)
 {
+   /* Plane-intersection scratch; was file-scope globals, used only here. */
+   float d, denom, mu;
 
    //Calculate the parameters for the plane 
    d = - n.x * pa.x - n.y * pa.y - n.z * pa.z;

@@ -4,7 +4,7 @@
 /**> HEADER FILES <**/
 #include <GL/gl.h>
 #include <AL/al.h>
-#include <AL/alut.h>
+#include <AL/alc.h>
 #include "Quaternions.h"
 #include "Constants.h"
 #include "Files.h"

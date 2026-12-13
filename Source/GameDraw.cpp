@@ -1,24 +1,22 @@
 #include "Game.h"	
-extern int thirdperson;
-extern double multiplier;
-extern int nocolors;
-extern int visions;
-extern unsigned int gSourceID[100];
-extern unsigned int gSampleSet[100];
-extern Camera camera;
-extern Sprites sprites;
-extern float camerashake;
-extern Fog fog;
-extern float fogcolorr;
-extern float fogcolorg;
-extern float fogcolorb;
-extern float sinefluct;
-extern float sinefluctprog;
-extern int environment;
-extern Decals decals;
+#include "Globals.h"
 /*********************> DrawGLScene() <*****/
-int Game::DrawGLScene(void)									
+int Game::DrawGLScene(void)
 {	
+	/* Letterbox bars.
+
+	   glClear ignores glViewport -- only the scissor box clips a clear -- so
+	   the bars are kept black by: one full-drawable black clear, then every
+	   later clear of the frame (the early in-game clear and the fog-color sky
+	   clear) scissored down to the view rect. Scissor stays enabled for the
+	   whole frame; drawing is viewport-clipped to the same rect anyway. */
+	glEnable(GL_SCISSOR_TEST);
+	glScissor(0, 0, gWindowW, gWindowH);
+	glClearColor(0, 0, 0, 1);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glScissor(gViewX, gViewY, gViewW, gViewH);
+	glViewport(gViewX, gViewY, gViewW, gViewH);
+
 	//Main menu
 	if(mainmenu==1){
 		//Setup fast sine fluctuation
@@ -94,7 +92,7 @@ int Game::DrawGLScene(void)
 		glEnable(GL_TEXTURE_2D);
 		glColor4f(0,0,0,1);
 		static char string[256]="";
-		sprintf (string, "Black Shades");
+		snprintf(string, sizeof(string), "Black Shades");
 		text.glPrint(100,175,string,1,2,640,480);
 
 		//"New Game"
@@ -161,8 +159,8 @@ int Game::DrawGLScene(void)
 
 		glEnable(GL_TEXTURE_2D);
 		glColor4f(0,0,0,1);
-		if(!gameinprogress)sprintf (string, "New Game");
-		if(gameinprogress)sprintf (string, "Resume Game");
+		if(!gameinprogress)snprintf(string, sizeof(string), "New Game");
+		if(gameinprogress)snprintf(string, sizeof(string), "Resume Game");
 		text.glPrint(190-gameinprogress*10,170,string,1,1.5,640,480);
 
 		//"Quit"
@@ -229,19 +227,19 @@ int Game::DrawGLScene(void)
 
 		glEnable(GL_TEXTURE_2D);
 		glColor4f(0,0,0,1);
-		if(!gameinprogress)sprintf (string, "Quit");
-		if(gameinprogress)sprintf (string, "End Game");
+		if(!gameinprogress)snprintf(string, sizeof(string), "Quit");
+		if(gameinprogress)snprintf(string, sizeof(string), "End Game");
 		text.glPrint(197-gameinprogress*15,87,string,1,1.5,640,480);
 
 		//High score
 		glColor4f(.5+sinefluct/5,0,0,1);
-		if(!beatgame)sprintf (string, "High Score:  %d", highscore);
-		if(beatgame)sprintf (string, "High Score:  %d *COMPLETED* Please vote for Black Shades at iDevGames.com!", highscore);
+		if(!beatgame)snprintf(string, sizeof(string), "High Score:  %d", highscore);
+		if(beatgame)snprintf(string, sizeof(string), "High Score:  %d *COMPLETED* Please vote for Black Shades at iDevGames.com!", highscore);
 		text.glPrint(0,0,string,1,.8,640,480);
 
 		//Mandatory udg text
 		glColor4f(.3-sinefluct/20,.3-sinefluct/20,.3-sinefluct/20,1);
-		sprintf (string, "uDevGame 2002 Entry - Visit iDevGames.com for more games!");
+		snprintf(string, sizeof(string), "uDevGame 2002 Entry - Visit iDevGames.com for more games!");
 		text.glPrint(500,750,string,1,.6,640,480);
 
 		//Mouse (draw)
@@ -380,6 +378,11 @@ int Game::DrawGLScene(void)
 				fog.SetFog(fogcolorr,fogcolorg,fogcolorb,0,viewdistance*.8,.2);
 			}
 			glClearColor(fogcolorr,fogcolorg,fogcolorb,1);
+			/* Paint this frame's sky now. The old code relied on the NEXT
+			   frame's early glClear picking this color up (one-frame lag),
+			   which broke once DrawGLScene's letterbox clear set its own
+			   clear color ahead of it. Bars stay black from that clear. */
+			glClear(GL_COLOR_BUFFER_BIT);
 
 			if(environment==sunny_environment){
 				// convert variable first
@@ -422,6 +425,7 @@ int Game::DrawGLScene(void)
 			fogcolorb=0;
 			fog.SetFog(fogcolorr,fogcolorg,fogcolorb,0,viewdistance*.8*.5*(sinefluct/4+.3),sinefluct/3+.7);
 			glClearColor(fogcolorr,fogcolorg,fogcolorb,1);
+			glClear(GL_COLOR_BUFFER_BIT); /* see the sunny-environment note above */
 			ReSizeGLScene(120-sinefluct*20,.3);
 			glRotatef(sinefluct*10,0,0,.1);
 			nocolors=1;
@@ -821,70 +825,179 @@ int Game::DrawGLScene(void)
 		glColor4f(1,1,1,1);
 		static char string[256]="";
 		if(!debug){
-		if(person[0].whichgun==nogun)sprintf (string, "UNARMED");
-		if(person[0].whichgun==knife)sprintf (string, "KNIFE");
-		if(person[0].whichgun==assaultrifle)sprintf (string, "ASSAULT RIFLE");
-		if(person[0].whichgun==shotgun)sprintf (string, "SHOTGUN");
-		if(person[0].whichgun==sniperrifle)sprintf (string, "SNIPER RIFLE");
-		if(person[0].whichgun==grenade)sprintf (string, "HAND GRENADE");
-		if(person[0].whichgun==handgun1)sprintf (string, "MAGNUM");
-		if(person[0].whichgun==handgun2)sprintf (string, "HANDGUN");
+		if(person[0].whichgun==nogun)snprintf(string, sizeof(string), "UNARMED");
+		if(person[0].whichgun==knife)snprintf(string, sizeof(string), "KNIFE");
+		if(person[0].whichgun==assaultrifle)snprintf(string, sizeof(string), "ASSAULT RIFLE");
+		if(person[0].whichgun==shotgun)snprintf(string, sizeof(string), "SHOTGUN");
+		if(person[0].whichgun==sniperrifle)snprintf(string, sizeof(string), "SNIPER RIFLE");
+		if(person[0].whichgun==grenade)snprintf(string, sizeof(string), "HAND GRENADE");
+		if(person[0].whichgun==handgun1)snprintf(string, sizeof(string), "MAGNUM");
+		if(person[0].whichgun==handgun2)snprintf(string, sizeof(string), "HANDGUN");
 		text.glPrint(10,90,string,1,.8,640,480);
 		if(person[0].whichgun!=nogun&&person[0].whichgun!=knife&&person[0].whichgun!=grenade){
 			glColor4f(0,1,0,1);
-			sprintf (string, "Magazines");
+			snprintf(string, sizeof(string), "Magazines");
 			text.glPrint(10,30,string,0,.8,640,480);
 			glColor4f(1,1,1,1);
-			sprintf (string, "0%d",(int)person[0].reloads[person[0].whichgun]);
+			snprintf(string, sizeof(string), "0%d",(int)person[0].reloads[person[0].whichgun]);
 			text.glPrint(10,10,string,1,1,640,480);
 			if(person[0].ammo>=0){
 				glColor4f(0,1,0,1);
-				sprintf (string, "Ammo");
+				snprintf(string, sizeof(string), "Ammo");
 				text.glPrint(10,65,string,0,.8,640,480);
 				glColor4f(1,1,1,1);
-				if(person[0].ammo>=10)sprintf (string, "%d",(int)person[0].ammo);
-				if(person[0].ammo<10)sprintf (string, "0%d",(int)person[0].ammo);
+				if(person[0].ammo>=10)snprintf(string, sizeof(string), "%d",(int)person[0].ammo);
+				if(person[0].ammo<10)snprintf(string, sizeof(string), "0%d",(int)person[0].ammo);
 				text.glPrint(10,40,string,1,1,640,480);
 			}
 		}
 		if(person[0].whichgun==grenade){
-			sprintf (string, "Grenades Left:  %d",(int)person[0].reloads[person[0].whichgun]+1);
+			snprintf(string, sizeof(string), "Grenades Left:  %d",(int)person[0].reloads[person[0].whichgun]+1);
 			text.glPrint(10,20,string,0,.8,640,480);
 		}
 		glColor4f(1,1,0,1);
-		sprintf (string, "Score");
+		snprintf(string, sizeof(string), "Score");
 		text.glPrint(725,575,string,0,.8,640,480);
 		glColor4f(1,1,1,1);
-		sprintf (string, "%d", score);
+		snprintf(string, sizeof(string), "%d", score);
 		text.glPrint(580,440,string,1,1,640,480);
 
 		glColor4f(1,1,0,1);
-		sprintf (string, "Time Remaining");
+		snprintf(string, sizeof(string), "Time Remaining");
 		text.glPrint(50,575,string,0,.8,640,480);
 		glColor4f(1,1,1,1);
-		if((int)timeremaining%60>=10)sprintf (string, "%d:%d", (int)(timeremaining/60),(int)timeremaining%60);
-		if((int)timeremaining%60<10)sprintf (string, "%d:0%d", (int)(timeremaining/60),(int)timeremaining%60);
+		if((int)timeremaining%60>=10)snprintf(string, sizeof(string), "%d:%d", (int)(timeremaining/60),(int)timeremaining%60);
+		if((int)timeremaining%60<10)snprintf(string, sizeof(string), "%d:0%d", (int)(timeremaining/60),(int)timeremaining%60);
 		text.glPrint(72.5,440,string,1,1,640,480);
 		}
 
 		if(debug){
-		sprintf (string, "The framespersecond is %d out of maximum %d.",(int)framespersecond+1,maxfps);
+		snprintf(string, sizeof(string), "The framespersecond is %d out of maximum %d.",(int)framespersecond+1,maxfps);
 		text.glPrint(10,30,string,0,.8,screenwidth,screenheight);
-		if(enemystate==0)sprintf (string, "Enemies are in random assassination mode.");
-		if(enemystate==1)sprintf (string, "Enemies are in passive mode.");
-		if(enemystate==2)sprintf (string, "Enemies are in DIE!!!! mode.");
+		if(enemystate==0)snprintf(string, sizeof(string), "Enemies are in random assassination mode.");
+		if(enemystate==1)snprintf(string, sizeof(string), "Enemies are in passive mode.");
+		if(enemystate==2)snprintf(string, sizeof(string), "Enemies are in DIE!!!! mode.");
 		text.glPrint(10,20,string,0,.8,screenwidth,screenheight);
-		sprintf (string, "You have pointlessly shot or beaten %d unarmed civilians.",civkills);
+		snprintf(string, sizeof(string), "You have pointlessly shot or beaten %d unarmed civilians.",civkills);
 		text.glPrint(10,60,string,0,.8,screenwidth,screenheight);
-		sprintf (string, "You have incapacitated %d assassins.",goodkills);
+		snprintf(string, sizeof(string), "You have incapacitated %d assassins.",goodkills);
 		text.glPrint(10,70,string,0,.8,screenwidth,screenheight);
-		sprintf (string, "You have allowed %d successful murders.",badkills);
+		snprintf(string, sizeof(string), "You have allowed %d successful murders.",badkills);
 		text.glPrint(10,80,string,0,.8,screenwidth,screenheight);
 		}
 		/*
-		sprintf (string, "");
+		snprintf(string, sizeof(string), "");
 		text.glPrint(10,80,string,0,.8,screenwidth,screenheight);
 		*/	
 	}
 	return 1;
+}
+
+//***************> LoadingScreen() <******/
+void Game::LoadingScreen(float percent)
+{
+	glLoadIdentity();
+	//Clear to black
+	glClearColor(0,0,0,1);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	//Background
+
+	glDisable(GL_TEXTURE_2D);
+	glDisable(GL_DEPTH_TEST);							// Disables Depth Testing
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_LIGHTING);
+	glDepthMask(0);
+	glMatrixMode(GL_PROJECTION);						// Select The Projection Matrix
+	glPushMatrix();										// Store The Projection Matrix
+	glLoadIdentity();									// Reset The Projection Matrix
+	glOrtho(0,640,0,480,-100,100);						// Set Up An Ortho Screen
+	glMatrixMode(GL_MODELVIEW);							// Select The Modelview Matrix
+	glPushMatrix();										// Store The Modelview Matrix
+	for(int i=19;i>=0;i--){
+		glLoadIdentity();								// Reset The Modelview Matrix
+		glTranslatef(120-i*1,190-i*1,0);
+		glScalef(400+i*2,30+i*2,1);
+		glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+		glEnable(GL_BLEND);
+		if(i)glColor4f(1-(float)i/20-percent/100,1-(float)i/20-percent/100,1-(float)i/20-percent/100,1);
+		if(!i)glColor4f(0,0,0,1);
+		glBegin(GL_QUADS);
+			glVertex3f(0,		0, 	 0.0f);
+			glVertex3f(1,	0, 	 0.0f);
+			glVertex3f(1,	1, 0.0f);
+			glVertex3f(0, 	1, 0.0f);
+		glEnd();
+	}
+	glMatrixMode(GL_PROJECTION);						// Select The Projection Matrix
+	glPopMatrix();										// Restore The Old Projection Matrix
+	glMatrixMode(GL_MODELVIEW);							// Select The Modelview Matrix
+	glPopMatrix();										// Restore The Old Projection Matrix
+	glDisable(GL_BLEND);
+	glDepthMask(1);
+
+	//Progress
+
+	glDisable(GL_DEPTH_TEST);							// Disables Depth Testing
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_TEXTURE_2D);
+	glDepthMask(0);
+	glMatrixMode(GL_PROJECTION);						// Select The Projection Matrix
+	glPushMatrix();										// Store The Projection Matrix
+	glLoadIdentity();									// Reset The Projection Matrix
+	glOrtho(0,640,0,480,-100,100);						// Set Up An Ortho Screen
+	glMatrixMode(GL_MODELVIEW);							// Select The Modelview Matrix
+	glPushMatrix();										// Store The Modelview Matrix
+	for(int i=19;i>=0;i--){
+		glLoadIdentity();								// Reset The Modelview Matrix
+		glTranslatef(120,190,0);
+		if(4*percent+i*2<400)glScalef(4*percent+i*2,30,1);
+		if(4*percent+i*2>=400)glScalef(400,30,1);
+		glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+		glEnable(GL_BLEND);
+		glColor4f(1,0,0,.1);
+		glBegin(GL_QUADS);
+			glVertex3f(0,		0, 	 0.0f);
+			glVertex3f(1,	0, 	 0.0f);
+			glVertex3f(1,	1, 0.0f);
+			glVertex3f(0, 	1, 0.0f);
+		glEnd();
+	}
+	glMatrixMode(GL_PROJECTION);						// Select The Projection Matrix
+	glPopMatrix();										// Restore The Old Projection Matrix
+	glMatrixMode(GL_MODELVIEW);							// Select The Modelview Matrix
+	glPopMatrix();										// Restore The Old Projection Matrix
+	glDisable(GL_BLEND);
+	glDepthMask(1);
+
+	//Text
+
+	glEnable(GL_TEXTURE_2D);
+	glColor4f(.6-.6*percent/100,0,0,1);
+	static char string[256]="";
+	snprintf(string, sizeof(string), "LOADING...");
+	text.glPrint(280,195,string,1,1,640,480);
+
+	SDL_GL_SwapWindow(glWindow.get());
+}
+
+
+//***************> ResizeGLScene() <******/
+GLvoid Game::ReSizeGLScene(float fov, float near)		
+{
+	if (screenheight==0)										
+	{
+		screenheight=1;									
+	}
+
+	glViewport(gViewX,gViewY,gViewW,gViewH);						
+
+	glMatrixMode(GL_PROJECTION);						
+	glLoadIdentity();								
+
+	gluPerspective(fov,(GLfloat)screenwidth/(GLfloat)screenheight,near,viewdistance);
+
+	glMatrixMode(GL_MODELVIEW);							
+	glLoadIdentity();									
 }

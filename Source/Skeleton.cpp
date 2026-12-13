@@ -3,30 +3,10 @@
 
 #include "Serialize.h"
 
-extern double multiplier;
-extern unsigned int gSourceID[100];
-extern unsigned int gSampleSet[100];
-extern int visions;
-extern float rad2deg;
-extern Camera camera;
-extern float soundscalefactor;
+#include "Globals.h"
 
-extern XYZ vel;
-extern XYZ midp;
-extern XYZ newpoint1,newpoint2;
 
-extern float oldlength;
-extern float relaxlength;
 
-extern float friction;
-extern int numrepeats;
-extern float groundlevel;
-extern float offset;
-extern XYZ impact;
-extern XYZ overpoint;
-extern XYZ underpoint;
-extern int whichtri;
-extern XYZ normalrotated;
 
 
 void Joint::DoConstraint()
@@ -307,7 +287,6 @@ void Skeleton::FindRotationMuscle(int which)
 	if(0>tempforward.x)muscles[which].rotate3=360-muscles[which].rotate3;
 }
 
-extern Skeleton testskeleton;
 
 void Animation::Load(char *fileName)
 {

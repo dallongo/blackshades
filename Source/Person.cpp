@@ -1,27 +1,8 @@
 /**> HEADER FILES <**/
 #include "Person.h"
 
-extern double multiplier;
-extern unsigned int gSourceID[100];
-extern unsigned int gSampleSet[100];
-extern Animation animation[30];
-extern int thirdperson;
-extern int visions;
-extern Camera camera;
-extern float rad2deg;
-extern Model gunmodels[10];
-extern Model skeletonmodels[10];
-extern Sprites sprites;
-extern float soundscalefactor;
-extern int slomo;
+#include "Globals.h"
 
-extern int forwardskey;
-extern int backwardskey;
-extern int leftkey;
-extern int rightkey;
-extern int aimkey;
-extern int psychicaimkey;
-extern int psychickey;
 
 HitStruct 	Person::BulletCollideWithPlayer(XYZ start, XYZ end){
 	XYZ tempbulletloc[2];
@@ -187,8 +168,6 @@ HitStruct 	Person::BulletCollideWithPlayer(XYZ start, XYZ end){
 	return hitstruct;
 }
 
-extern float camerashake;
-extern int cycle;
 void 	Person::DoAnimations(int who){	
 	
 	if(target>1&&!skeleton.free){
@@ -634,20 +613,20 @@ void 	Person::DoStuff(int who){
 		if(visions==0&&targetanimation==joganim)speed=2.2;
 		if(visions==0&&targetanimation!=joganim)speed=1.3;
 		if(visions==0&&targetanimation==walkanim)speed=2.5;
-		const Uint8	*keys = SDL_GetKeyState(NULL);
+		const Uint8	*keys = SDL_GetKeyboardState(NULL);
 		
 		/* The old key map folded both shift keys onto one bit; SDL reports them
 		   separately, so ask for either. */
-		if(keys[SDLK_LSHIFT]||keys[SDLK_RSHIFT]||visions==1){
+		if(keys[SDL_SCANCODE_LSHIFT]||keys[SDL_SCANCODE_RSHIFT]||visions==1){
 			moveanim=joganim;
 		}else{
 			moveanim=walkanim;
 		}
-		if((keys[SDLK_LCTRL]||keys[SDLK_RCTRL])&&currentanimation==idleanim&&targetanimation==idleanim){
+		if((keys[SDL_SCANCODE_LCTRL]||keys[SDL_SCANCODE_RCTRL])&&currentanimation==idleanim&&targetanimation==idleanim){
 			targetanimation=crouchanim;
 			target=0;
 		}
-		if(!(keys[SDLK_LCTRL]||keys[SDLK_RCTRL])&&currentanimation==crouchanim&&targetanimation==crouchanim){
+		if(!(keys[SDL_SCANCODE_LCTRL]||keys[SDL_SCANCODE_RCTRL])&&currentanimation==crouchanim&&targetanimation==crouchanim){
 			targetanimation=idleanim;
 			target=0;
 		}
@@ -766,8 +745,6 @@ void Person::FindRotationGun(XYZ start, XYZ target)
 	if(0>tempforward.x)gunrotate3=360-gunrotate3;
 }
 
-extern Model skeletonmodels[10];
-extern Costume costume[2];
 int Person::DrawSkeleton(int who){
 	//Guns
 	if(whichgun==sniperrifle){

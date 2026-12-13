@@ -1,123 +1,174 @@
 #ifndef _CONSTANTS_H_
 #define _CONSTANTS_H_
 
-#define max_joints 50
-#define max_frames 50
-#define max_muscles 100
-#define gravity -25
+/* Shared constant identifiers.
 
-#define bullethole 0
-#define crater 1
-#define bloodpool 2
+   These were #define macros; they are now unscoped enumerations and
+   constexpr ints with the exact same values, so every existing use site
+   (array indexing, int comparisons, varargs) keeps working unchanged.
+   Unscoped on purpose: enum class would force casts at hundreds of call
+   sites for no behavioral gain in this codebase's style. Enumerator names
+   stay visible project-wide, exactly like the old macros. */
 
-#define idleanim 0
-#define joganim 1
-#define pistolaimanim 2
-#define walkanim 3
-#define rifleholdanim 4
-#define rifleaimanim 5
-#define assaultrifleaimanim 6
-#define crouchanim 7
-#define headpainanim 8
-#define chestpainanim 9
-#define stomachpainanim 10
-#define rightarmpainanim 11
-#define leftarmpainanim 12
-#define rightlegpainanim 13
-#define leftlegpainanim 14
-#define riflehitanim 15
-#define grenadeaimanim 16
-#define grenadechargeanim 17
-#define grenadethrowanim 18
-#define zombieeatanim 19
-#define zombiejoganim 20
-#define zombiewalkanim 21
-#define getupfrontanim 22
-#define getupbackanim 23
-#define lyinganim 24
-#define diveanim 25
-#define throwanim 26
-#define thrownanim 27
+// Skeleton/muscle array bounds and world gravity
+enum Limits
+{
+	max_joints = 50,
+	max_frames = 50,
+	max_muscles = 100
+};
+constexpr int gravity = -25;
 
-#define nogun 0
-#define sniperrifle 1
-#define assaultrifle 2
-#define handgun1 3
-#define handgun2 4
-#define grenade 5
-#define knife 6
-#define shotgun 7
+// Decal kinds
+enum DecalType
+{
+	bullethole = 0,
+	crater = 1,
+	bloodpool = 2
+};
 
-#define sniperriflemodel 0
-#define assaultriflemodel 1
-#define handgunbasemodel 2
-#define handgunslidemodel 3
-#define handgun2basemodel 4
-#define handgun2slidemodel 5
-#define grenadebasemodel 6
-#define grenadepinmodel 7
-#define grenadespoonmodel 8
-#define knifemodel 9
-#define shotgunmodel 10
+// Skeleton animation ids (used to index per-person animation state).
+// AnimID, not Animation: Skeleton.h declares "class Animation".
+enum AnimID
+{
+	idleanim = 0,
+	joganim = 1,
+	pistolaimanim = 2,
+	walkanim = 3,
+	rifleholdanim = 4,
+	rifleaimanim = 5,
+	assaultrifleaimanim = 6,
+	crouchanim = 7,
+	headpainanim = 8,
+	chestpainanim = 9,
+	stomachpainanim = 10,
+	rightarmpainanim = 11,
+	leftarmpainanim = 12,
+	rightlegpainanim = 13,
+	leftlegpainanim = 14,
+	riflehitanim = 15,
+	grenadeaimanim = 16,
+	grenadechargeanim = 17,
+	grenadethrowanim = 18,
+	zombieeatanim = 19,
+	zombiejoganim = 20,
+	zombiewalkanim = 21,
+	getupfrontanim = 22,
+	getupbackanim = 23,
+	lyinganim = 24,
+	diveanim = 25,
+	throwanim = 26,
+	thrownanim = 27
+};
 
-#define visionsound 0
-#define soulinsound 1
-#define souloutsound 2
-#define footstepsound 3
-#define bodylandsound 8
-#define headlandsound 9
-#define riflesound 10
-#define bodyhitsound 11
-#define wallhitsound 12
-#define machinegunsound 13
-#define nearbulletsound 14
-#define headwhacksound 15
-#define headshotsound 16
-#define reloadsound 17
-#define clicksound 18
-#define pistol1sound 19
-#define pistol2sound 20
-#define pinpullsound 21
-#define pinreplacesound 22
-#define grenadethrowsound 23
-#define bouncesound 24
-#define bounce2sound 25
-#define explosionsound 26
-#define bodywhacksound 27
-#define rainsound 28
-#define losesound 29
-#define disguisekillsound 30
-#define knifeslashsound 31
-#define shotgunsound 32
-#define mainmenusong 33
-#define shootsong 34
-#define knifesong 35
-#define zombiesong 36
+// Weapon slots (person[who].whichgun)
+enum GunType
+{
+	nogun = 0,
+	sniperrifle = 1,
+	assaultrifle = 2,
+	handgun1 = 3,
+	handgun2 = 4,
+	grenade = 5,
+	knife = 6,
+	shotgun = 7
+};
 
-#define sunny_environment 0
-#define foggy_environment 1
-#define snowy_environment 2
-#define rainy_environment 3
-#define firey_environment 4
-#define night_environment 5
+// Weapon model part ids (first-person viewmodel assembly)
+enum ModelID
+{
+	sniperriflemodel = 0,
+	assaultriflemodel = 1,
+	handgunbasemodel = 2,
+	handgunslidemodel = 3,
+	handgun2basemodel = 4,
+	handgun2slidemodel = 5,
+	grenadebasemodel = 6,
+	grenadepinmodel = 7,
+	grenadespoonmodel = 8,
+	knifemodel = 9,
+	shotgunmodel = 10
+};
 
-#define randomshoot_type 0
-#define zombie_type 1
+// OpenAL source slots. Values are sparse on purpose: 4-7 were retired and
+// must not be reused, saved configs and sprite data reference these ids.
+enum SoundID
+{
+	visionsound = 0,
+	soulinsound = 1,
+	souloutsound = 2,
+	footstepsound = 3,
+	bodylandsound = 8,
+	headlandsound = 9,
+	riflesound = 10,
+	bodyhitsound = 11,
+	wallhitsound = 12,
+	machinegunsound = 13,
+	nearbulletsound = 14,
+	headwhacksound = 15,
+	headshotsound = 16,
+	reloadsound = 17,
+	clicksound = 18,
+	pistol1sound = 19,
+	pistol2sound = 20,
+	pinpullsound = 21,
+	pinreplacesound = 22,
+	grenadethrowsound = 23,
+	bouncesound = 24,
+	bounce2sound = 25,
+	explosionsound = 26,
+	bodywhacksound = 27,
+	rainsound = 28,
+	losesound = 29,
+	disguisekillsound = 30,
+	knifeslashsound = 31,
+	shotgunsound = 32,
+	mainmenusong = 33,
+	shootsong = 34,
+	knifesong = 35,
+	zombiesong = 36
+};
 
-#define shotdelayamount 3
+// Level environments (select fog, sky and ambient behavior)
+enum Environment
+{
+	sunny_environment = 0,
+	foggy_environment = 1,
+	snowy_environment = 2,
+	rainy_environment = 3,
+	firey_environment = 4,
+	night_environment = 5
+};
 
-#define headmodel 0
-#define chestmodel 1
-#define abdomenmodel 2
+// Sprite actor kinds
+enum SpriteType
+{
+	randomshoot_type = 0,
+	zombie_type = 1
+};
 
-#define policecostume 0
-#define bodyguardcostume 1
-#define casualcostumes 2
-#define vipcostume 6
+constexpr int shotdelayamount = 3;
 
-#define numcasual 4
+// Torso hit-zone model ids (bullet impact resolution)
+enum BodyPart
+{
+	headmodel = 0,
+	chestmodel = 1,
+	abdomenmodel = 2
+};
 
-#define soundscalefactordefault 10
+// NPC costumes. Sparse: 3-5 are unused and vipcostume must stay 6.
+// CostumeID, not Costume: Person.h declares "class Costume".
+enum CostumeID
+{
+	policecostume = 0,
+	bodyguardcostume = 1,
+	casualcostumes = 2,
+	vipcostume = 6
+};
+
+constexpr int numcasual = 4;
+
+constexpr int soundscalefactordefault = 10;
 
 #endif
-

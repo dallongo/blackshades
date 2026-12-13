@@ -8,9 +8,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <cstdarg>
-#include <SDL/SDL.h>
+#include <SDL2/SDL.h>
 #include <AL/al.h>
-#include <AL/alut.h>
+#include <AL/alc.h>
 #include "Timer.h"	
 #include "Quaternions.h"
 #include "Camera.h"
@@ -23,6 +23,7 @@
 #include "Sprites.h"
 #include "Person.h"
 #include "Decals.h"
+#include "Handles.h"
 
 #define num_blocks 100
 #define block_spacing 354
@@ -43,6 +44,11 @@ class Game
 		//Graphics
 		int screenwidth,screenheight;
 		float viewdistance;
+
+		//SDL2 window + GL context and the OpenAL device/context (created in InitGL,
+		//released explicitly in Dispose -- see Handles.h for why they never self-destruct)
+		GLWindowHandle glWindow;
+		OpenALHandle alc;
 		
 		//GL functions
 		GLvoid ReSizeGLScene(float fov, float near);
