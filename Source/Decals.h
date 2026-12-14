@@ -1,7 +1,7 @@
 #ifndef _DECALS_H_
 #define _DECALS_H_
 
-#include "Quaternions.h"
+#include "Maths.h"
 #include "Files.h"
 #include "Camera.h"
 #include "Models.h"

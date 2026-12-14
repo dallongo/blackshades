@@ -20,7 +20,7 @@ int Game::DrawGLScene(void)
 	//Main menu
 	if(mainmenu==1){
 		//Setup fast sine fluctuation
-		sinefluct=sin(sinefluctprog);
+		sinefluct=std::sin(sinefluctprog);
 		sinefluctprog+=multiplier*1.5;
 
 		glLoadIdentity();
@@ -331,7 +331,7 @@ int Game::DrawGLScene(void)
 		glEnable(GL_DEPTH_TEST);
 		glDisable(GL_CLIP_PLANE0);
 		//Visions
-		sinefluct=sin(sinefluctprog);
+		sinefluct=std::sin(sinefluctprog);
 		sinefluctprog+=multiplier*3;
 		if(visions==0){
 			//environment light
@@ -666,9 +666,7 @@ int Game::DrawGLScene(void)
 							glTranslatef(person[i].averageloc.x,person[i].averageloc.y+size/2*.3,person[i].averageloc.z);
 						}
 						glGetFloatv(GL_MODELVIEW_MATRIX,M);
-						drawpoint.x=M[12];
-						drawpoint.y=M[13];
-						drawpoint.z=M[14];
+						drawpoint = XYZ(M[12], M[13], M[14]);
 						glLoadIdentity();
 						glTranslatef(drawpoint.x, drawpoint.y, drawpoint.z);
 						glBegin(GL_TRIANGLES);

@@ -56,7 +56,7 @@ void Game::InitGame()
 		if(!gameinprogress)score=0;
 		timeremaining=50;
 		difficulty=.8;
-		ifstream ipstream("Data/customlevels.txt");
+		std::ifstream ipstream("Data/customlevels.txt");
 	    if(!ipstream) {
 	        customlevels=0;
 	    }
@@ -570,7 +570,7 @@ void Game::InitGame()
 			for(int x=0;i<blocks[x].vertexNum;x++){
 				if(findDistancefast(blocks[i].boundingspherecenter,blocks[i].vertex[x])>blocks[i].boundingsphereradius)blocks[i].boundingsphereradius=findDistancefast(blocks[i].boundingspherecenter,blocks[i].vertex[x]);
 			}
-			blocks[i].boundingsphereradius=sqrt(blocks[i].boundingsphereradius);
+			blocks[i].boundingsphereradius=std::sqrt(blocks[i].boundingsphereradius);
 		}
 	}	
 	mousesensitivity=1;
@@ -1272,9 +1272,9 @@ int Game::InitGL(void)
 	    musictoggle=1;
 
 		//If no config, write one
-		ifstream ipstream("config.txt");
+		std::ifstream ipstream("config.txt");
 	    if(!ipstream) {
-	        ofstream opstream("config.txt"); 
+	        std::ofstream opstream("config.txt"); 
 	        opstream << "Screenwidth:\n";
 	        opstream << screenwidth;
 	        opstream << "\nScreenheight:\n";
@@ -1337,11 +1337,11 @@ int Game::InitGL(void)
 		}
 
 		//Read high score
-		ifstream ipstream2("Data/Highscore");
+		std::ifstream ipstream2("Data/Highscore");
 	    if(!ipstream2) {
 	    	highscore=0;
 	        beatgame=0;
-		ofstream opstream("Data/Highscore");
+		std::ofstream opstream("Data/Highscore");
 	        opstream << highscore;
 			opstream << "\n";
 	        opstream << beatgame;

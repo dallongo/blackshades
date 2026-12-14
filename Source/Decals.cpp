@@ -19,9 +19,9 @@ int Decals::MakeDecal(int atype, XYZ location, float size, XYZ normal, int poly,
 	axis[1].y=1;
 	axis[2].z=1;
 	
-	normalv[0]=abs(normal.x);
-	normalv[1]=abs(normal.y);
-	normalv[2]=abs(normal.z);
+	normalv[0]=std::fabs(normal.x);
+	normalv[1]=std::fabs(normal.y);
+	normalv[2]=std::fabs(normal.z);
 	
 	
 	if(normalv[1]>normalv[major])major=1;

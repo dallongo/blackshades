@@ -5,7 +5,7 @@
 #include <GL/gl.h>
 #include <AL/al.h>
 #include <AL/alc.h>
-#include "Quaternions.h"
+#include "Maths.h"
 #include "Constants.h"
 #include "Files.h"
 #include "Models.h"

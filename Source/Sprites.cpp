@@ -88,7 +88,7 @@ void Sprites::DoStuff()
 		if(type[i]==flashsprite)brightness[i]-=multiplier*10;
 		if(type[i]==smokesprite||type[i]==smokespritenoup||type[i]==bloodspritedown||type[i]==particlesspritedown)brightness[i]-=multiplier*.5;
 		if(type[i]==bloodspritenoup)brightness[i]-=multiplier*.9;
-		if(type[i]==smokesprite)size[i]=initialsize[i]*abs(fast_sqrt(fast_sqrt((float)abs(initialbrightness[i]-brightness[i]))));//velocity[i].y+=multiplier*20;
+		if(type[i]==smokesprite)size[i]=initialsize[i]*std::fabs(fast_sqrt(fast_sqrt((float)std::fabs(initialbrightness[i]-brightness[i]))));//velocity[i].y+=multiplier*20;
 		if(type[i]==bloodspritenoup||type[i]==particlesspritedown)size[i]=initialsize[i]*(initialbrightness[i]-brightness[i]+.4)*(initialbrightness[i]-brightness[i]+.4);//velocity[i].y+=multiplier*20;
 		if(type[i]==bloodspritenoup||type[i]==particlesspritedown)velocity[i]=initialvelocity[i]*brightness[i];//velocity[i].y+=multiplier*20;
 		if(type[i]==bullet)brightness[i]-=multiplier;
@@ -168,9 +168,7 @@ void Sprites::draw()
 				glTranslatef(sinefluct*rotation[i]/400,0,sinefluct*rotation[i]/400);
 			}
 			glGetFloatv(GL_MODELVIEW_MATRIX,M);
-			point.x=M[12];
-			point.y=M[13];
-			point.z=M[14];
+			point = XYZ(M[12], M[13], M[14]);
 			glLoadIdentity();
 			glTranslatef(point.x, point.y, point.z);
 			glRotatef(rotation[i],0,0,1);
@@ -201,7 +199,7 @@ void Sprites::draw()
 			
 			
 			glLoadMatrixf(M);
-			glScalef(.2,abs(velocity[i].y)*multiplier,.2);
+			glScalef(.2,std::fabs(velocity[i].y)*multiplier,.2);
 			glBegin(GL_TRIANGLES);
 				glTexCoord2f(1.0f, 1.0f); glVertex3f( .3f*size[i], .3f*size[i], 0.0f);
 				glTexCoord2f(0.0f, 1.0f); glVertex3f(-.3f*size[i], .3f*size[i], 0.0f);
@@ -244,16 +242,12 @@ void Sprites::draw()
 				glPushMatrix();
 					glTranslatef(begProj.x,begProj.y,begProj.z);
 					glGetFloatv(GL_MODELVIEW_MATRIX,M);
-					begProj.x=M[12];
-					begProj.y=M[13];
-					begProj.z=M[14];
+					begProj = XYZ(M[12], M[13], M[14]);
 				glPopMatrix();
 				glPushMatrix();
 					glTranslatef(endProj.x,endProj.y,endProj.z);
 					glGetFloatv(GL_MODELVIEW_MATRIX,M);
-					endProj.x=M[12];
-					endProj.y=M[13];
-					endProj.z=M[14];
+					endProj = XYZ(M[12], M[13], M[14]);
 				glPopMatrix();
 				avgProj=(endProj+begProj)/2;
 				

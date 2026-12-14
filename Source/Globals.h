@@ -16,7 +16,7 @@
    accessor), and Game's own members -- an earlier "extern int cycle" in
    Person.cpp referred to neither; the real cycle is Game::cycle. */
 
-#include "Quaternions.h"  // XYZ
+#include "Maths.h"  // XYZ
 #include "Models.h"       // Model
 #include "Skeleton.h"     // Animation, Skeleton
 #include "Person.h"       // Costume

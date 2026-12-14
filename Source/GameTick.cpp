@@ -158,7 +158,7 @@ void 	Game::Tick(){
 			gQuit = true;
 			if(score>highscore){
 				highscore=score;
-				ofstream opstream("Data/Highscore");
+				std::ofstream opstream("Data/Highscore");
 		        opstream << highscore;
 				opstream << "\n";
 	        	opstream << beatgame;
@@ -172,7 +172,7 @@ void 	Game::Tick(){
 			gameinprogress=0;
 			if(score>highscore){
 				highscore=score;
-				ofstream opstream("Data/Highscore");
+				std::ofstream opstream("Data/Highscore");
 		        opstream << highscore;
 				opstream << "\n";
 	        	opstream << beatgame;
@@ -216,7 +216,7 @@ void 	Game::Tick(){
 				alSourcef(gSourceID[whichsong], AL_MAX_GAIN, 1);
 				if(score>highscore){
 					highscore=score;
-					ofstream opstream("Data/Highscore");
+					std::ofstream opstream("Data/Highscore");
 			        opstream << highscore;
 					opstream << "\n";
 	        		opstream << beatgame;
@@ -623,7 +623,7 @@ void 	Game::Tick(){
 		if(spawndelay<0&&numpeople>=max_people){
 			if(cycle>=max_people)cycle=0;
 			cyclenum=0;
-			while(cyclenum<max_people&&(person[cycle].type==playertype||person[cycle].type==viptype||(abs(person[cycle].whichblockx-((person[0].playercoords.x+block_spacing/2)/block_spacing))<2&&abs(person[cycle].whichblocky-((person[0].playercoords.z+block_spacing/2)/block_spacing))<2))){
+			while(cyclenum<max_people&&(person[cycle].type==playertype||person[cycle].type==viptype||(std::fabs(person[cycle].whichblockx-((person[0].playercoords.x+block_spacing/2)/block_spacing))<2&&std::fabs(person[cycle].whichblocky-((person[0].playercoords.z+block_spacing/2)/block_spacing))<2))){
 				cycle++;
 				cyclenum++;
 				if(cycle>=max_people)cycle=0;
@@ -857,7 +857,7 @@ void 	Game::Tick(){
 					// matches it.
 				 		XYZ fromtargetnow=person[i].playercoords-person[i].pathtarget;
 					 XYZ fromtargetbefore=person[i].oldplayercoords-person[i].pathtarget;
-				 		realcheck=(abs(fromtargetnow.x)<1&&abs(fromtargetnow.z)<1)
+				 		realcheck=(std::fabs(fromtargetnow.x)<1&&std::fabs(fromtargetnow.z)<1)
 					  ||(fromtargetnow.x*fromtargetnow.x+fromtargetnow.z*fromtargetnow.z)>(fromtargetbefore.x*fromtargetbefore.x+fromtargetbefore.z*fromtargetbefore.z);
 					if(person[i].targetanimation==idleanim&&person[i].killtargetvisible==0){
 						person[i].targetanimation=walkanim;
@@ -2012,9 +2012,7 @@ void 	Game::Tick(){
 						dot_tb = (c->x - b->x)*(a->x - b->x) + (c->y - b->y)*(a->y - b->y) + (c->z - b->z)*(a->z - b->z);
 						if (dot_ta > 0 && dot_tb > 0){
 
-								nearest.x = a->x + ((b->x - a->x) * dot_ta)/(dot_ta + dot_tb);
-								nearest.y = a->y + ((b->y - a->y) * dot_ta)/(dot_ta +dot_tb);
-								nearest.z = a->z + ((b->z - a->z) * dot_ta)/(dot_ta +dot_tb);
+								nearest = XYZ(a->x + ((b->x - a->x) * dot_ta)/(dot_ta + dot_tb), a->y + ((b->y - a->y) * dot_ta)/(dot_ta +dot_tb), a->z + ((b->z - a->z) * dot_ta)/(dot_ta +dot_tb));
 							}
 
 						if(nearest.x){

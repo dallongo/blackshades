@@ -4,7 +4,7 @@
 
 /**> HEADER FILES <**/
 #include <GL/gl.h>
-#include "Quaternions.h"
+#include "Maths.h"
 
 
 class Fog{

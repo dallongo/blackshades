@@ -9,21 +9,18 @@ HitStruct 	Person::BulletCollideWithPlayer(XYZ start, XYZ end){
 	XYZ collisionpoint;
 	GLfloat M[16];
 	int collide;
-	XYZ average;
-	int howmany;
+	XYZ average(0, 0, 0);
 	float distancemax;
 	HitStruct hitstruct;
 	hitstruct.collision=0;
 	//Make bounding sphere
-	average=0;
-	howmany=0;
 	for(int j=0;j<skeleton.num_joints;j++){
-		average.x=average.x+skeleton.joints[j].position.x;
-		average.y=average.y+skeleton.joints[j].position.y;
-		average.z=average.z+skeleton.joints[j].position.z;
-		howmany++;
+		average+=skeleton.joints[j].position;
 	}
-	average=average/howmany;
+	/* The loop ran num_joints times, so the count is just that -- including
+	   zero, where the divide below yields inf exactly as the counted version
+	   did. */
+	average=average/skeleton.num_joints;
 	distancemax=0;
 	for(int j=0;j<skeleton.num_joints;j++){
 		if(findDistancefast(average,skeleton.joints[j].position)>distancemax){
@@ -88,9 +85,7 @@ HitStruct 	Person::BulletCollideWithPlayer(XYZ start, XYZ end){
 					glScalef(1,skeleton.joints[j].length,1);
 					glTranslatef(collisionpoint.x,collisionpoint.y,collisionpoint.z);
 					glGetFloatv(GL_MODELVIEW_MATRIX,M);
-					collisionpoint.x=M[12];
-					collisionpoint.y=M[13];
-					collisionpoint.z=M[14];
+					collisionpoint = XYZ(M[12], M[13], M[14]);
 				glPopMatrix();
 				hitstruct.collision=1;
 				hitstruct.hitlocation=collisionpoint;
@@ -149,9 +144,7 @@ HitStruct 	Person::BulletCollideWithPlayer(XYZ start, XYZ end){
 					glScalef(1,findDistance(skeleton.muscles[j].parent1->position,skeleton.muscles[j].parent2->position),1);
 					glTranslatef(collisionpoint.x,collisionpoint.y,collisionpoint.z);
 					glGetFloatv(GL_MODELVIEW_MATRIX,M);
-					collisionpoint.x=M[12];
-					collisionpoint.y=M[13];
-					collisionpoint.z=M[14];
+					collisionpoint = XYZ(M[12], M[13], M[14]);
 				glPopMatrix();
 				hitstruct.collision=1;
 				hitstruct.hitlocation=collisionpoint;
@@ -172,7 +165,7 @@ void 	Person::DoAnimations(int who){
 	
 	if(target>1&&!skeleton.free){
 		//Footstep sounds
-		if(who==0&&slomo==0&&(targetanimation==joganim||targetanimation==walkanim)&&(targetframe==0||targetframe==8)&&visions==0&&(onground||abs(velocity.y)<1)){
+		if(who==0&&slomo==0&&(targetanimation==joganim||targetanimation==walkanim)&&(targetframe==0||targetframe==8)&&visions==0&&(onground||std::fabs(velocity.y)<1)){
 			int whichsound;
 			float gLoc[3];
 			gLoc[0]=playercoords.x/soundscalefactor;
@@ -534,7 +527,7 @@ void 	Person::DoAnimations(int who){
 void 	Person::DoAnimationslite(int who){
 	if(target>1&&!skeleton.free){
 		//Footstep sounds
-		if(who==0&&(targetanimation==joganim||targetanimation==walkanim)&&(targetframe==0||targetframe==8)&&visions==0&&(onground||abs(velocity.y)<1)){
+		if(who==0&&(targetanimation==joganim||targetanimation==walkanim)&&(targetframe==0||targetframe==8)&&visions==0&&(onground||std::fabs(velocity.y)<1)){
 			int whichsound;
 			float gLoc[3];
 			gLoc[0]=playercoords.x/soundscalefactor;

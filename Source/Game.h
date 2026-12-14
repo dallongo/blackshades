@@ -12,7 +12,7 @@
 #include <AL/al.h>
 #include <AL/alc.h>
 #include "Timer.h"	
-#include "Quaternions.h"
+#include "Maths.h"
 #include "Camera.h"
 #include "Skeleton.h"
 #include "Files.h"

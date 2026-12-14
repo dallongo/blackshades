@@ -117,7 +117,7 @@ static void SaveHighscore( Game *g )
 {
 	if (g->score > g->highscore) {
 		g->highscore = g->score;
-		ofstream opstream("Data/Highscore");
+		std::ofstream opstream("Data/Highscore");
 		opstream << g->highscore;
 		opstream << "\n";
 		opstream << g->beatgame;
